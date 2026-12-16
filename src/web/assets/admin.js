@@ -5733,7 +5733,7 @@ async function saveGestureEdge(select) {
   // Clock, Text and Timer have no entity of their own and use another entity only
   // (tileTypeHasFixedIconColorOnly / tileTypeRulesUseOwnEntity in
   // tile_type_policy.h).
-  const ICON_COLOR_FIXED_TYPES = ['2', '4', '8', '9', '10', '18', '30'];
+  const ICON_COLOR_FIXED_TYPES = ['2', '4', '8', '9', '10', '18', '30', '31'];
   const ICON_COLOR_OWN_TYPES = ['1', '5', '12', '14', '15', '17', '19', '20', '21', '22', '23', '24', '25', '26', '29'];
   // The own entity field of each type (pairs, not an object with numeric keys).
   const ICON_COLOR_ENTITY_FIELDS = [['1', '_sensor_entity'], ['5', '_switch_entity'], ['12', '_weather_entity'],
@@ -9118,6 +9118,15 @@ async function saveGestureEdge(select) {
         updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
       });
     }
+    // Remote / D-Pad: 13 entries (12 buttons + optional mute state entity) (types/remote).
+    for (let i = 0; i < 13; i++) {
+      bindLive(document.getElementById(prefix + '_remote_slot_' + i), 'change', 'remoteSlot' + i, () => {
+        updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
+      });
+      bindLive(document.getElementById(prefix + '_remote_icon_' + i), 'input', 'remoteIcon' + i, () => {
+        updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
+      });
+    }
     // Calendar: up to four calendars, the view, the first day of the week and
     // the popup gesture (types/calendar).
     CALENDAR_FIELDS.forEach((field, i) => {
@@ -9767,6 +9776,17 @@ async function saveGestureEdge(select) {
       }, sensorMetaCache);
     } else {
       tileElem.classList.remove('power-flow-tile', 'power-flow-no-card');
+    }
+    if (previewKind === 'remote' && typeof applyRemotePreview === 'function') {
+      tileElem.classList.add('remote-tile');
+      applyRemotePreview(tileElem, {
+        flow_entities: remoteRecordFromInputs(prefix),
+        span_w: tileSpan('span_w'),
+        span_h: tileSpan('span_h')
+      }, sensorMetaCache);
+    } else {
+      tileElem.classList.remove('remote-tile');
+      tileElem.querySelector?.(':scope > .remote-pad-grid')?.remove();
     }
     if (typeof applyTileRulesTint === 'function' && typeof collectIconColorRecord === 'function' &&
         typeof iconColorOwnEntity === 'function') {
@@ -11437,6 +11457,8 @@ async function saveGestureEdge(select) {
       fd.append('flow_entities', tile.flow_entities || '');
       const bits = Number(tile.key_code) || 0;
       for (const [name, bit] of POWER_FLOW_OPTIONS) fd.append(name, (bits & bit) ? '1' : '0');
+    } else if (safeType === 31) {
+      fd.append('flow_entities', tile.flow_entities || '');
     } else if (safeType === MEDIA_TILE_TYPE) {
       fd.append('media_entity', tile.sensor_entity || tile.media_entity || '');
       fd.append('media_layout', Number(tile.sensor_display_mode) === 1 ? '1' : '0');
@@ -12664,6 +12686,13 @@ async function saveGestureEdge(select) {
         applyPowerFlowPreview(el, tile, sensorMeta);
       } else {
         el.classList.remove('power-flow-tile', 'power-flow-no-card');
+      }
+      if (previewKind === 'remote' && typeof applyRemotePreview === 'function') {
+        el.classList.add('remote-tile');
+        applyRemotePreview(el, tile, sensorMeta);
+      } else {
+        el.classList.remove('remote-tile');
+        el.querySelector?.(':scope > .remote-pad-grid')?.remove();
       }
       if (typeof applyTileRulesTint === 'function') {
         applyTileRulesTint(el, typeValue, tile.icon_colors, tile.sensor_entity || '', sensorMeta);
@@ -26125,6 +26154,187 @@ function getClockPreviewLanguage() {
     html += '<div class="tile-value tile-switch-state">' + escapeHtml(timerLengthText(seconds)) + '</div>';
     return html + '<div class="tile-switch"><i class="mdi mdi-play"></i><span>' +
       escapeHtml(timerPreviewText('start', 'Start')) + '</span></div>';
+  }
+  // Remote / D-Pad tile (TILE_REMOTE = 31): 13-entry record (3x3 D-pad + corners,
+  // optional 4th volume row: 9=Vol-, 10=Mute, 11=Vol+, plus optional 12=Mute state
+  // entity) stored in Tile::flow_entities as keyed lines (`<slot>:<target>[\t<icon>]`).
+  const REMOTE_SLOT_COUNT = 13;
+  const REMOTE_BUTTON_COUNT = 12;
+  const REMOTE_CROSS_SLOTS = new Set([1, 3, 4, 5, 7]);
+  const REMOTE_VOLUME_SLOTS = new Set([9, 10, 11]);
+  const REMOTE_DEFAULT_ICONS = Object.freeze({
+    1: 'chevron-up',
+    3: 'chevron-left',
+    4: 'circle-outline',
+    5: 'chevron-right',
+    6: 'arrow-left',
+    7: 'chevron-down',
+    8: 'home',
+    9: 'minus',
+    10: 'volume-off',
+    11: 'plus'
+  });
+
+  function parseRemoteEntries(record) {
+    const out = Array.from({ length: REMOTE_SLOT_COUNT }, () => ({ target: '', icon: '' }));
+    if (!record) return out;
+    const lines = String(record).split('\n');
+    let positional = 0;
+    for (const raw of lines) {
+      let slot = positional;
+      let body = raw;
+      const keyed = /^([0-9]|1[0-2]):(.*)$/.exec(raw);
+      if (keyed) {
+        slot = Number(keyed[1]);
+        body = keyed[2];
+      } else {
+        positional++;
+      }
+      if (slot < 0 || slot >= REMOTE_SLOT_COUNT) continue;
+      const tabIdx = body.indexOf('\t');
+      const target = (tabIdx >= 0 ? body.slice(0, tabIdx) : body).trim();
+      let icon = (tabIdx >= 0 ? body.slice(tabIdx + 1) : '').trim().toLowerCase();
+      if (icon.startsWith('mdi:')) icon = icon.slice(4);
+      icon = icon.replace(/[^a-z0-9_-]/g, '');
+      out[slot] = { target, icon };
+    }
+    return out;
+  }
+
+  function serializeRemoteEntries(entries) {
+    const lines = [];
+    for (let i = 0; i < REMOTE_SLOT_COUNT; i++) {
+      const e = entries[i] || {};
+      const target = String(e.target || '').replace(/[\r\n\t]/g, '').trim();
+      let icon = String(e.icon || '').trim().toLowerCase();
+      if (icon.startsWith('mdi:')) icon = icon.slice(4);
+      icon = icon.replace(/[^a-z0-9_-]/g, '');
+      if (!target && !icon) continue;
+      lines.push(i + ':' + (icon ? (target + '\t' + icon) : target));
+    }
+    return lines.join('\n');
+  }
+
+  function remoteRecordFromInputs(tab) {
+    const entries = [];
+    for (let i = 0; i < REMOTE_SLOT_COUNT; i++) {
+      const target = document.getElementById(tab + '_remote_slot_' + i)?.value || '';
+      const icon = document.getElementById(tab + '_remote_icon_' + i)?.value || '';
+      entries.push({ target, icon });
+    }
+    return serializeRemoteEntries(entries);
+  }
+
+  function loadRemoteFields(tab, data) {
+    loadIconColorFields(tab, data);
+    const entries = parseRemoteEntries(data?.flow_entities || '');
+    for (let i = 0; i < REMOTE_SLOT_COUNT; i++) {
+      const sel = document.getElementById(tab + '_remote_slot_' + i);
+      if (sel) sel.value = entries[i].target || '';
+      const iconInput = document.getElementById(tab + '_remote_icon_' + i);
+      if (iconInput) iconInput.value = entries[i].icon || '';
+    }
+  }
+
+  function saveRemoteFields(tab, formData) {
+    formData.append('flow_entities', remoteRecordFromInputs(tab));
+    saveIconColorFields(tab, formData);
+  }
+
+  function resetRemoteFields(tab) {
+    for (let i = 0; i < REMOTE_SLOT_COUNT; i++) {
+      const sel = document.getElementById(tab + '_remote_slot_' + i);
+      if (sel) sel.value = '';
+      const iconInput = document.getElementById(tab + '_remote_icon_' + i);
+      if (iconInput) iconInput.value = '';
+    }
+    resetIconColorFields(tab);
+  }
+
+  function remotePreviewGlyphHtml(iconName) {
+    if (typeof iconGlyphHtml === 'function') {
+      const html = iconGlyphHtml(iconName);
+      if (html) return html;
+    }
+    const clean = String(iconName || '').replace(/^mdi:/i, '');
+    return clean ? ('<span class="mdi mdi-' + escapeHtml(clean) + '"></span>') : '';
+  }
+
+  function isRemoteMutedState(raw) {
+    if (raw === null || raw === undefined) return false;
+    const s = String(raw).trim().toLowerCase();
+    if (s === 'on' || s === 'true' || s === '1' || s === 'muted') return true;
+    return s.includes('"is_volume_muted":true') || s.includes('"is_volume_muted": true') ||
+           s.includes('"state":"on"') || s.includes('"state": "on"') ||
+           s.includes('"state":"muted"') || s.includes('"state": "muted"');
+  }
+
+  function applyRemotePreview(tileEl, tile, sensorMeta) {
+    if (!tileEl) return;
+    const entries = parseRemoteEntries(tile?.flow_entities || '');
+    const hasVolume = Boolean(entries[9]?.target || entries[10]?.target || entries[11]?.target);
+    const limit = hasVolume ? REMOTE_BUTTON_COUNT : 9;
+    const muteEntity = entries[12]?.target || '';
+    const muteRaw = muteEntity
+      ? (sensorMeta?.values?.[muteEntity] ?? sensorMeta?.switchStates?.[muteEntity] ?? '')
+      : '';
+    const muteActive = Boolean(muteEntity) && isRemoteMutedState(muteRaw);
+    const CROSS_POS_CLASS = {
+      1: 'remote-pos-up',
+      3: 'remote-pos-left',
+      4: 'remote-pos-select',
+      5: 'remote-pos-right',
+      7: 'remote-pos-down'
+    };
+    const root = document.createElement('div');
+    root.className = 'remote-pad-grid' + (hasVolume ? ' remote-has-volume' : '');
+    const dpad = document.createElement('div');
+    dpad.className = 'remote-dpad-area';
+    for (let i = 0; i < 9; i++) {
+      const entry = entries[i];
+      const cross = REMOTE_CROSS_SLOTS.has(i);
+      const hasTarget = Boolean(entry.target);
+      const cell = document.createElement('div');
+      if (!cross && !hasTarget) {
+        cell.className = 'remote-pad-cell remote-pad-empty';
+        dpad.appendChild(cell);
+        continue;
+      }
+      const kindClass = cross ? ('remote-pad-cross ' + (CROSS_POS_CLASS[i] || '')) : 'remote-pad-corner';
+      cell.className = 'remote-pad-cell remote-pad-btn ' + kindClass +
+        (hasTarget ? ' is-configured' : ' is-unconfigured');
+      const iconName = entry.icon || REMOTE_DEFAULT_ICONS[i] || 'gesture-tap-button';
+      cell.innerHTML = remotePreviewGlyphHtml(iconName);
+      dpad.appendChild(cell);
+    }
+    root.appendChild(dpad);
+    if (hasVolume) {
+      const volRow = document.createElement('div');
+      volRow.className = 'remote-vol-row';
+      for (let i = 9; i < REMOTE_BUTTON_COUNT; i++) {
+        const entry = entries[i];
+        const hasTarget = Boolean(entry.target);
+        const cell = document.createElement('div');
+        if (!hasTarget) {
+          cell.className = 'remote-pad-cell remote-pad-empty';
+          volRow.appendChild(cell);
+          continue;
+        }
+        const activeClass = (i === 10 && muteActive) ? ' is-active' : '';
+        cell.className = 'remote-pad-cell remote-pad-btn remote-pad-vol is-configured' + activeClass;
+        const iconName = entry.icon || REMOTE_DEFAULT_ICONS[i] || 'gesture-tap-button';
+        cell.innerHTML = remotePreviewGlyphHtml(iconName);
+        volRow.appendChild(cell);
+      }
+      root.appendChild(volRow);
+    }
+    if (typeof tileEl.querySelector === 'function') {
+      const prev = tileEl.querySelector(':scope > .remote-pad-grid');
+      if (prev && typeof prev.remove === 'function') prev.remove();
+    }
+    // Preserve existing children (.tile-icon for tonal engine, .tile-resize-handle
+    // for drag-resize); hide standard tile text/icon via CSS.
+    tileEl.appendChild(root);
   }
   function isEditablePreview(kind) { return ['number', 'select', 'datetime'].includes(kind); }
   // The preview's value as HTML: a number's unit a step smaller after it

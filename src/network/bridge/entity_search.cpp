@@ -155,6 +155,21 @@ void addCameraEntries(entity_declaration::Declaration& declaration, const char* 
   }
 }
 
+// A Remote / D-Pad tile's entries (types/remote/remote_entries.h): every
+// configured button target is declared like a Scene/Button tile's action, and
+// the optional Mute state entity (slot 12) is declared in its own domain list.
+void addRemoteEntries(entity_declaration::Declaration& declaration, const char* record) {
+  const auto entries = remote_entries::parse(record);
+  for (size_t i = 0; i < remote_entries::kSlotCount; ++i) {
+    if (entries[i].target.empty()) continue;
+    if (i == remote_entries::kMuteState) {
+      declaration.add(listOfSource(entries[i].target.c_str()), entries[i].target.c_str());
+    } else {
+      declaration.add(listOfTile(TILE_SCENE, entries[i].target.c_str()), entries[i].target.c_str());
+    }
+  }
+}
+
 // A tile's own entities: a Calendar tile names up to four calendars,
 // separated by commas (types/calendar/calendar_store.h); every other tile one.
 void addTileEntities(entity_declaration::Declaration& declaration, TileType type, const char* entity) {
@@ -191,6 +206,7 @@ entity_declaration::Declaration collectDeclaration() {
       addTileEntities(declaration, slots[i].type, slots[i].entity);
       declaration.add(listOfSource(slots[i].rule_entity), slots[i].rule_entity);
       if (slots[i].type == TILE_CAMERA) addCameraEntries(declaration, slots[i].extra_entities);
+      else if (slots[i].type == TILE_REMOTE) addRemoteEntries(declaration, slots[i].extra_entities);
       else addEntityLines(declaration, slots[i].extra_entities);
     }
   }
@@ -202,6 +218,7 @@ entity_declaration::Declaration collectDeclaration() {
     declaration.add(listOfSource(source.c_str()), source.c_str());
     addEntityLines(declaration, weatherSensorsRecord(tile).c_str());
     if (tile.type == TILE_CAMERA) addCameraEntries(declaration, tile.flow_entities.c_str());
+    else if (tile.type == TILE_REMOTE) addRemoteEntries(declaration, tile.flow_entities.c_str());
   }
   // The screensaver picture the Bridge sends (docs-dev/images.md).
   const ScreensaverConfigData& screensaver_config = screensaverConfig.get();

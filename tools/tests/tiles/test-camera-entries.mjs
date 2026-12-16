@@ -165,7 +165,7 @@ if (lines) {
 
 // ---- Where it goes: persistence, declaration, popup, tile ----
 const config = readRepoFile('src/tiles/config/tile_config.h');
-assert.match(config, /type == TILE_POWER_FLOW \|\| type == TILE_VACUUM \|\| type == TILE_CAMERA;/, 'Through the existing sidecar');
+assert.match(config, /type == TILE_POWER_FLOW \|\| type == TILE_VACUUM \|\| type == TILE_CAMERA \|\| type == TILE_REMOTE;/, 'Through the existing sidecar');
 assert.match(config, /tile\.flow_entities = camera_entries::normalize\(tile\.flow_entities\.c_str\(\)\)\.c_str\(\);/);
 assert.match(readRepoFile('src/tiles/config/tile_config.cpp'), /kFlowEntityRecordMax = camera_entries::kMaxRecord;/);
 const handler = readRepoFile('src/types/camera/web_handler.cpp');
@@ -194,7 +194,7 @@ assert.match(admin, /\} else if \(auto\) \{\s*row\.action_title = cameraActionNa
 assert.match(admin, /\(row\.action \? '<div class="tile-head-row camera-entry-action-head">/);
 assert.match(admin, /if \(!before !== !row\.action\) renderCameraEntries\(tab\);\s*cameraEntriesChanged\(tab\);/);
 assert.match(readRepoFile('src/types/camera/web_scripts.cpp'), /add_text\("action", tr\.camera_action\);\s*add_text\("actionNone", tr\.camera_action_none\);/);
-assert.match(readRepoFile('src/network/mqtt/mqtt_handlers.cpp'), /slot\.type == TILE_VACUUM \|\| slot\.type == TILE_CAMERA \? "" : slot\.extra_entities/,
+assert.match(readRepoFile('src/network/mqtt/mqtt_handlers.cpp'), /slot\.type == TILE_VACUUM \|\| slot\.type == TILE_CAMERA \|\| slot\.type == TILE_REMOTE \? "" : slot\.extra_entities/,
   'A record is no list of states to follow');
 assert.match(readRepoFile('src/network/secure/command_channel.cpp'), /strcmp\(header\.name, "sources"\) == 0/);
 

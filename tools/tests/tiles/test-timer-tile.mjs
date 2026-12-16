@@ -14,14 +14,14 @@ const read = (file) => readRepoFile(file).replace(/\r\n?/g, '\n');
 
 // --- Stable ID, registry, policies ------------------------------------------
 const tileType = read('src/types/tile_type.h');
-assert.match(tileType, /TILE_VACUUM = 29,\n(?:\s*\/\/.*\n)*\s*TILE_TIMER = 30\n\};/, 'TILE_TIMER is appended as 30');
+assert.match(tileType, /TILE_VACUUM = 29,\n(?:\s*\/\/.*\n)*\s*TILE_TIMER = 30,/, 'TILE_TIMER is appended as 30');
 const registry = read('src/types/types_registry.cpp');
 assert.match(registry, /\{\s*TILE_TIMER,\s*"Timer",\s*"timer_tile",\s*"timer_tile",\s*"timer_tile",\s*nullptr,\s*"loadTimerFields",\s*"saveTimerFields",\s*"resetTimerFields",\s*0x2A2A2A,\s*false,\s*render_timer_wrapper,\s*apply_timer_wrapper,\s*append_timer_fields_wrapper,\s*append_timer_styles,\s*append_timer_scripts\s*\}/);
 assert.match(registry, /case TILE_TIMER: return tr\.timer_default_name;/);
 assert.match(registry, /if \(entry\.type == TILE_TIMER && !voice_timers::supported\(\)\) continue;/,
              'the type list offers the Timer tile on speaker boards only');
 const policy = read('src/types/tile_type_policy.h');
-assert.match(policy, /tileTypeHasFixedIconColorOnly\(int type\) \{[^}]*type == TILE_TIMER;/);
+assert.match(policy, /tileTypeHasFixedIconColorOnly\(int type\) \{[^}]*type == TILE_TIMER\b/);
 for (const name of ['entityTileStoresSensorEntity', 'tileTypeUsesCachedEntityState', 'tileTypeStoresPopupMode',
                     'tileTypeHasDynamicMqttRoute', 'tileTypeSubscribesDynamicState', 'tileTypeAllowedInScreensaver']) {
   const body = policy.match(new RegExp(`${name}\\([^)]*\\) \\{[^}]*\\}`))[0];
@@ -29,7 +29,7 @@ for (const name of ['entityTileStoresSensorEntity', 'tileTypeUsesCachedEntitySta
 }
 const handler = read('src/types/timer/web_handler.cpp');
 assert.match(handler, /tile\.sensor_entity = "";/, 'an earlier type\'s entity goes');
-assert.match(read('src/web/admin/tiles/icon-colors.js'), /const ICON_COLOR_FIXED_TYPES = \[[^\]]*'30'\];/);
+assert.match(read('src/web/admin/tiles/icon-colors.js'), /const ICON_COLOR_FIXED_TYPES = \[[^\]]*'30'[^\]]*\];/);
 assert.ok(JSON.parse(read('src/web/admin/bundle.json')).sources.includes('src/types/timer/admin.js'));
 
 // --- The preset's length: stored, saved, loaded --------------------------------

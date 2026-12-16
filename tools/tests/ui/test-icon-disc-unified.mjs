@@ -136,7 +136,7 @@ for (const type of renderers) {
       'power_flow colors its node discs like a tile disc');
     continue;
   }
-  if (source.includes('FONT_MDI_ICONS') && type !== 'pixelanim') {
+  if (source.includes('FONT_MDI_ICONS') && type !== 'pixelanim' && type !== 'remote') {
     assert.ok(round[type], `${type} renders an icon without the shared disc`);
   }
   if (round[type]) {

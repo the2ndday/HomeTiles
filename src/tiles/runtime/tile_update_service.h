@@ -4,6 +4,7 @@
 #include "src/types/value/value_control.h"
 #include "src/types/device/device_updates.h"
 #include "src/types/power_flow/flow_updates.h"
+#include "src/types/remote/remote_updates.h"
 #include "src/types/calendar/calendar_updates.h"
 
 // tab_tiles_unified.cpp: recolors icon-and-title tiles from their source entity.
@@ -33,5 +34,6 @@ inline void process_tile_update_queues() {
   process_media_update_queue(drain_all ? 0 : 2);
   // Power flow tiles marked by a node state, each redrawn once.
   process_power_flow_updates();
+  process_remote_updates();
   process_icon_source_updates();
 }

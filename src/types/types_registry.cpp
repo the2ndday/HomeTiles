@@ -26,6 +26,7 @@
 #include "src/types/camera/renderer.h"
 #include "src/types/pixelanim/renderer.h"
 #include "src/types/timer/renderer.h"
+#include "src/types/remote/renderer.h"
 
 #include "src/types/clock/web_handler.h"
 #include "src/types/navigate/web_handler.h"
@@ -48,6 +49,7 @@
 #include "src/types/calendar/calendar_tile.h"
 #include "src/types/calendar/web.h"
 #include "src/types/timer/web_handler.h"
+#include "src/types/remote/web_handler.h"
 
 #include "src/types/clock/web_html.h"
 #include "src/types/navigate/web_html.h"
@@ -68,6 +70,7 @@
 #include "src/types/camera/web_html.h"
 #include "src/types/pixelanim/web_html.h"
 #include "src/types/timer/web_html.h"
+#include "src/types/remote/web_html.h"
 #include "src/types/settings/web_html.h"
 
 #include "src/types/clock/web_scripts.h"
@@ -89,6 +92,7 @@
 #include "src/types/camera/web_scripts.h"
 #include "src/types/pixelanim/web_scripts.h"
 #include "src/types/timer/web_scripts.h"
+#include "src/types/remote/web_scripts.h"
 #include "src/types/settings/web_scripts.h"
 #include "src/web/server/render/tile_icon_colors_html.h"
 
@@ -111,6 +115,7 @@
 #include "src/types/camera/web_styles.h"
 #include "src/types/pixelanim/web_styles.h"
 #include "src/types/timer/web_styles.h"
+#include "src/types/remote/web_styles.h"
 #include "src/types/settings/web_styles.h"
 
 #include "src/types/device/device_tile.h"
@@ -557,6 +562,18 @@ void append_pixelanim_fields_wrapper(String& html, const TileTypeWebContext& ctx
   append_pixelanim_fields_html(html, safeString(ctx.tab_id));
 }
 
+lv_obj_t* render_remote_wrapper(lv_obj_t* parent, int col, int row, const Tile& tile,
+                                uint8_t index, GridType, scene_publish_cb_t scene_cb) {
+  return render_remote_tile(parent, col, row, tile, index, scene_cb);
+}
+bool apply_remote_wrapper(WebServer& server, Tile& tile, const TileTypeApplyContext&) {
+  apply_remote_fields_from_request(server, tile);
+  return true;
+}
+void append_remote_fields_wrapper(String& html, const TileTypeWebContext& ctx) {
+  append_remote_fields_html(html, safeString(ctx.tab_id));
+}
+
 const TileTypeDescriptor kTileTypes[] = {
   {
     TILE_EMPTY,
@@ -975,6 +992,24 @@ const TileTypeDescriptor kTileTypes[] = {
     append_timer_scripts
   },
   {
+    TILE_REMOTE,
+    "Fernbedienung",
+    "remote_tile",
+    "remote",
+    "remote",
+    nullptr,
+    "loadRemoteFields",
+    "saveRemoteFields",
+    "resetRemoteFields",
+    0x2A2A2A,
+    false,
+    render_remote_wrapper,
+    apply_remote_wrapper,
+    append_remote_fields_wrapper,
+    append_remote_styles,
+    append_remote_scripts
+  },
+  {
     TILE_SETTINGS,
     "Settings",
     "navigate",
@@ -1114,6 +1149,7 @@ static const char* localized_tile_type_label(const TileTypeDescriptor& entry) {
     case TILE_CLOCK: return tr.tile_type_clock;
     case TILE_TEXT: return tr.tile_type_text;
     case TILE_TIMER: return tr.timer_default_name;
+    case TILE_REMOTE: return i18n::remote_label(language, i18n::RemoteLabel::Type);
     case TILE_SETTINGS: return tr.tile_type_settings;
     case TILE_BACK: return tr.tile_type_back;
     default: return entry.label;

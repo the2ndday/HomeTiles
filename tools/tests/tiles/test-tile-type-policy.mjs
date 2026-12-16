@@ -30,7 +30,7 @@ const policies = [
   ['tileTypeHasDynamicMqttRoute', [1, 5, 12, 15, 17, 19, 20, 21, 22, 23, 24, 25, 26, 29]],
   ['tileTypeSubscribesDynamicState', [1, 5, 14, 15, 17, 19, 20, 21, 22, 23, 24, 25, 26, 29]],
   ['tileTypeSubscribesScreensaverState', [1, 5, 14, 15, 19, 20, 21, 22, 23]],
-  ['tileTypeAllowedInScreensaver', [0, 1, 2, 5, 14, 15, 19, 20, 21, 22, 23]],
+  ['tileTypeAllowedInScreensaver', [0, 1, 2, 5, 14, 15, 19, 20, 21, 22, 23, 31]],
   ['tileTypeRefreshesEntityIcon', [1, 2, 5, 14, 15, 17, 19, 20, 21, 22, 23]],
 ];
 

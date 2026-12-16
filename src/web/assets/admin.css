@@ -4368,3 +4368,67 @@ select.setup-from:hover { background-color:#333333; }
   .audio-field > .audio-field-label { flex:1 1 100%; }
 }
 #notifyRulesSection.is-off .msg-list { opacity:0.45; }
+
+/* Remote / D-Pad tile (types/remote) */
+.tile.remote-tile { padding: var(--climate-slots-bottom, 4px); }
+.tile.remote-tile > .tile-icon,
+.tile.remote-tile > .tile-title,
+.tile.remote-tile > .tile-value { display: none; }
+.remote-pad-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--climate-grid-gap, 7px);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.remote-dpad-area {
+  flex: 3 1 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  min-height: 0;
+}
+.remote-vol-row {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--climate-grid-gap, 7px);
+  min-height: 0;
+}
+.remote-pad-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--climate-control-radius, 11px);
+  min-width: 0;
+  min-height: 0;
+}
+.remote-pad-btn {
+  background: var(--control-fill, rgba(255, 255, 255, 0.12));
+  color: var(--tile-icon, #ffffff);
+  font-size: 20px;
+}
+.remote-pos-up { border-radius: var(--climate-control-radius, 11px) var(--climate-control-radius, 11px) 0 0; }
+.remote-pos-down { border-radius: 0 0 var(--climate-control-radius, 11px) var(--climate-control-radius, 11px); }
+.remote-pos-left { border-radius: var(--climate-control-radius, 11px) 0 0 var(--climate-control-radius, 11px); }
+.remote-pos-right { border-radius: 0 var(--climate-control-radius, 11px) var(--climate-control-radius, 11px) 0; }
+.remote-pos-select { border-radius: 0; }
+.remote-pad-corner { background: transparent; }
+.remote-pad-btn.is-active {
+  background: color-mix(in srgb, #FFC107 24%, var(--tile-card, #1A1A1A));
+  color: #FFC107;
+}
+.remote-pad-btn.is-unconfigured { opacity: 0.45; }
+.remote-pad-empty { background: transparent; }
+.remote-section-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted, #9a9a9a);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 12px 0 6px;
+}
+.remote-icon-row { margin: -4px 0 8px; }
+.remote-icon-input { width: 100%; font-size: 13px; }

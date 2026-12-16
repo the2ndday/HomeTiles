@@ -1600,13 +1600,19 @@ static void rebuildDynamicRoutes(std::vector<DynamicSensorRoute>& routes) {
       if (slot.rule_entity[0]) add_route(String(slot.rule_entity), -1, "state");
       // Weather temperature/humidity sensors, one entity per line (a
       // Vacuum's chosen map comes as a picture, not as a state).
-      // A Camera tile's record holds its entries, no states to follow.
-      for (const char* extra = slot.type == TILE_VACUUM || slot.type == TILE_CAMERA ? "" : slot.extra_entities; *extra;) {
+      // A Camera or Remote tile's record holds its entries, no states to follow.
+      for (const char* extra = slot.type == TILE_VACUUM || slot.type == TILE_CAMERA || slot.type == TILE_REMOTE ? "" : slot.extra_entities; *extra;) {
         const char* end = strchr(extra, '\n');
         const size_t length = end ? static_cast<size_t>(end - extra) : strlen(extra);
         if (length) add_route(String(extra).substring(0, length), -1, "state");
         if (!end) break;
         extra = end + 1;
+      }
+      if (slot.type == TILE_REMOTE && slot.extra_entities[0]) {
+        const auto remote = remote_entries::parse(slot.extra_entities);
+        if (!remote[remote_entries::kMuteState].target.empty()) {
+          add_route(String(remote[remote_entries::kMuteState].target.c_str()), -1, "state");
+        }
       }
       if (tileTypeSubscribesDynamicState(slot.type) &&
           slot.entity[0]) {

@@ -485,6 +485,15 @@
         updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
       });
     }
+    // Remote / D-Pad: 13 entries (12 buttons + optional mute state entity) (types/remote).
+    for (let i = 0; i < 13; i++) {
+      bindLive(document.getElementById(prefix + '_remote_slot_' + i), 'change', 'remoteSlot' + i, () => {
+        updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
+      });
+      bindLive(document.getElementById(prefix + '_remote_icon_' + i), 'input', 'remoteIcon' + i, () => {
+        updateTilePreview(tab); updateDraft(tab); scheduleAutoSave(tab);
+      });
+    }
     // Calendar: up to four calendars, the view, the first day of the week and
     // the popup gesture (types/calendar).
     CALENDAR_FIELDS.forEach((field, i) => {

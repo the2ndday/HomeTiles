@@ -63,6 +63,8 @@ void process_icon_source_updates() { ++icon_source_calls; }
 static unsigned power_flow_calls = 0;
 void process_power_flow_updates() { ++power_flow_calls; }
 bool power_flow_entity_changed(const char*) { return false; }
+void process_remote_updates() {}
+bool remote_entity_changed(const char*) { return false; }
 
 struct Call { std::size_t queue; uint8_t budget; };
 static std::array<unsigned, 10> pending{};

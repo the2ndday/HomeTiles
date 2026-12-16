@@ -15,6 +15,7 @@
 #include "src/tiles/config/tile_icon_colors.h"
 #include "src/types/tile_type_policy.h"
 #include "src/types/camera/camera_entries.h"
+#include "src/types/remote/remote_entries.h"
 #include "src/types/scene/scene_target.h"
 
 // The stored grid: the profile's columns and rows. Tile positions and their
@@ -404,9 +405,10 @@ static inline void applyWeatherSensorsRecord(Tile& tile, const String& record) {
 static constexpr size_t kFlowEntityLinesMax = 12;
 
 // The types that keep Tile::flow_entities. A Camera tile's record is its list
-// of entries (types/camera/camera_entries.h).
+// of entries (types/camera/camera_entries.h); a Remote tile's record is its
+// 9-slot 3x3 button matrix (types/remote/remote_entries.h).
 static constexpr bool tileKeepsFlowEntities(int type) {
-  return type == TILE_POWER_FLOW || type == TILE_VACUUM || type == TILE_CAMERA;
+  return type == TILE_POWER_FLOW || type == TILE_VACUUM || type == TILE_CAMERA || type == TILE_REMOTE;
 }
 
 static inline void normalizeFlowEntities(Tile& tile) {
@@ -416,6 +418,10 @@ static inline void normalizeFlowEntities(Tile& tile) {
   }
   if (tile.type == TILE_CAMERA) {
     tile.flow_entities = camera_entries::normalize(tile.flow_entities.c_str()).c_str();
+    return;
+  }
+  if (tile.type == TILE_REMOTE) {
+    tile.flow_entities = remote_entries::normalize(tile.flow_entities.c_str()).c_str();
     return;
   }
   if (tile.type == TILE_VACUUM) {

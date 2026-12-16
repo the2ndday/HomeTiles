@@ -52,6 +52,7 @@ const handling = {
   TILE_POWER_FLOW: ['corner', 'src/types/power_flow/renderer.cpp'],
   TILE_VACUUM: ['corner', 'src/types/vacuum/vacuum_tile.cpp'],
   TILE_TIMER: ['corner', 'src/types/timer/renderer.cpp'],
+  TILE_REMOTE: ['none'],
 };
 assert.deepEqual(types.filter(type => !handling[type]), [], 'every TileType has its title placement listed');
 
