@@ -1234,6 +1234,30 @@ struct LocaleProfile {
 
 };
 
+// Index into the Remote / D-Pad tile labels (i18n::remote_label).
+enum class RemoteLabel : uint8_t {
+  Type,
+  DpadSection,
+  CornersSection,
+  Up,
+  Down,
+  Left,
+  Right,
+  Select,
+  TopLeft,
+  TopRight,
+  BottomLeft,
+  BottomRight,
+  IconPlaceholder,
+  VolumeSection,
+  VolDown,
+  VolMute,
+  VolUp,
+  MuteState,
+  Count,
+};
+static_assert(static_cast<int>(RemoteLabel::Count) == 18, "RemoteLabel size");
+
 // Index into LocaleProfile::energy_period_labels.
 enum class EnergyPeriodLabel : uint8_t { Year, Month, Week, Count };
 static_assert(static_cast<int>(EnergyPeriodLabel::Count) == 3, "LocaleProfile::energy_period_labels size");
@@ -1392,6 +1416,7 @@ const char* weather_tomorrow_label(const char* language_code);
 // entity's value" option.
 const char* weather_sensor_label(const char* language_code, uint8_t index);
 const char* power_flow_label(const char* language_code, PowerFlowLabel label);
+const char* remote_label(const char* language_code, RemoteLabel label);
 const char* vacuum_label(const char* language_code, VacuumLabel label);
 // A Home Assistant vacuum state ("cleaning", ...) as shown; an unknown one as
 // "unknown".

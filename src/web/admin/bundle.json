@@ -72,6 +72,7 @@
     "src/types/clock/admin.js",
     "src/types/text/admin.js",
     "src/types/timer/admin.js",
+    "src/types/remote/admin.js",
     "src/types/value/admin.js",
     "src/types/number/admin-editor.js",
     "src/types/select/admin-editor.js",

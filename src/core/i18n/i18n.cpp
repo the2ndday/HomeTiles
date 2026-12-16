@@ -8959,6 +8959,45 @@ const char* power_flow_label(const char* language_code, PowerFlowLabel label) {
   return locale(language_code).power_flow_labels[index < static_cast<uint8_t>(PowerFlowLabel::Count) ? index : 0];
 }
 
+const char* remote_label(const char* language_code, RemoteLabel label) {
+  // Order matches kLanguages[] (En, De, Fr, Pl, Cs, Es, It, Sk, Ru).
+  static constexpr const char* kRemoteLabels[][static_cast<size_t>(RemoteLabel::Count)] = {
+      {"Remote", "D-Pad", "Corner buttons", "Up", "Down", "Left", "Right", "Select",
+       "Top left", "Top right", "Bottom left", "Bottom right", "Icon (optional)",
+       "Volume", "Volume down", "Mute", "Volume up", "Mute state (optional)"},
+      {"Fernbedienung", "Steuerkreuz", "Ecktasten", "Hoch", "Runter", "Links", "Rechts", "OK",
+       "Oben links", "Oben rechts", "Unten links", "Unten rechts", "Icon (optional)",
+       "Lautstärke", "Leiser", "Stumm", "Lauter", "Stumm-Status (optional)"},
+      {"Télécommande", "Croix directionnelle", "Boutons d’angle", "Haut", "Bas", "Gauche", "Droite", "OK",
+       "En haut à gauche", "En haut à droite", "En bas à gauche", "En bas à droite", "Icône (optionnel)",
+       "Volume", "Volume -", "Muet", "Volume +", "État muet (optionnel)"},
+      {"Pilot", "Krzyżak", "Przyciski narożne", "Góra", "Dół", "Lewo", "Prawo", "OK",
+       "Lewy górny", "Prawy górny", "Lewy dolny", "Prawy dolny", "Ikona (opcjonalnie)",
+       "Głośność", "Ciszej", "Wycisz", "Głośniej", "Stan wyciszenia (opcjonalnie)"},
+      {"Ovladač", "Směrový kříž", "Rohová tlačítka", "Nahoru", "Dolů", "Vlevo", "Vpravo", "OK",
+       "Vlevo nahoře", "Vpravo nahoře", "Vlevo dole", "Vpravo dole", "Ikona (volitelně)",
+       "Hlasitost", "Tišeji", "Ztlumit", "Hlasitěji", "Stav ztlumení (volitelně)"},
+      {"Mando", "Cruceta", "Botones de esquina", "Arriba", "Abajo", "Izquierda", "Derecha", "OK",
+       "Arriba izquierda", "Arriba derecha", "Abajo izquierda", "Abajo derecha", "Icono (opcional)",
+       "Volumen", "Bajar volumen", "Silenciar", "Subir volumen", "Estado silencio (opcional)"},
+      {"Telecomando", "Croce direzionale", "Tasti angolari", "Su", "Giù", "Sinistra", "Destra", "OK",
+       "In alto a sinistra", "In alto a destra", "In basso a sinistra", "In basso a destra", "Icona (opzionale)",
+       "Volume", "Volume -", "Muto", "Volume +", "Stato muto (opzionale)"},
+      {"Ovládač", "Smerový kríž", "Rohové tlačidlá", "Hore", "Dole", "Vľavo", "Vpravo", "OK",
+       "Vľavo hore", "Vpravo hore", "Vľavo dole", "Vpravo dole", "Ikona (voliteľne)",
+       "Hlasitosť", "Tichšie", "Stlmiť", "Hlasnejšie", "Stav stlmenia (voliteľne)"},
+      {"Пульт", "Крестовина", "Угловые кнопки", "Вверх", "Вниз", "Влево", "Вправо", "ОК",
+       "Сверху слева", "Сверху справа", "Снизу слева", "Снизу справа", "Иконка (необязательно)",
+       "Громкость", "Тише", "Без звука", "Громче", "Статус звука (необязательно)"},
+  };
+  static_assert(sizeof(kRemoteLabels) / sizeof(kRemoteLabels[0]) == sizeof(kLanguages) / sizeof(kLanguages[0]),
+                "kRemoteLabels language count");
+  const size_t lang_idx = language_index(language_code);
+  const uint8_t index = static_cast<uint8_t>(label);
+  return kRemoteLabels[lang_idx < (sizeof(kRemoteLabels) / sizeof(kRemoteLabels[0])) ? lang_idx : 0]
+                      [index < static_cast<uint8_t>(RemoteLabel::Count) ? index : 0];
+}
+
 const char* energy_period_label(const char* language_code, EnergyPeriodLabel label) {
   const uint8_t index = static_cast<uint8_t>(label);
   return locale(language_code).energy_period_labels[index < static_cast<uint8_t>(EnergyPeriodLabel::Count) ? index : 0];

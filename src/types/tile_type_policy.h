@@ -78,14 +78,15 @@ static constexpr bool tileTypeSubscribesScreensaverState(TileType type) {
 static constexpr bool tileTypeAllowedInScreensaver(int type) {
   return type == TILE_EMPTY || type == TILE_SENSOR || type == TILE_ENERGY ||
          type == TILE_SCENE || type == TILE_SWITCH || type == TILE_MEDIA ||
-         type == TILE_COVER || tileTypeIsEditableValue(type) || type == TILE_BINARY_SENSOR;
+         type == TILE_COVER || tileTypeIsEditableValue(type) || type == TILE_BINARY_SENSOR ||
+         type == TILE_REMOTE;
 }
 
 // Tiles without an entity state of their own (Scene, Folder, Back, Camera,
-// Clock, Text, Timer): a fixed icon color, and rules only on another entity.
+// Clock, Text, Timer, Remote): a fixed icon color, and rules only on another entity.
 static constexpr bool tileTypeHasFixedIconColorOnly(int type) {
   return type == TILE_SCENE || type == TILE_FOLDER || type == TILE_BACK || type == TILE_CAMERA ||
-         type == TILE_CLOCK || type == TILE_TEXT || type == TILE_TIMER;
+         type == TILE_CLOCK || type == TILE_TEXT || type == TILE_TIMER || type == TILE_REMOTE;
 }
 
 // Tiles whose rules can use their own entity ("src ... self") as well as
