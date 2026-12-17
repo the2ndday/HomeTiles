@@ -131,6 +131,8 @@
     };
     const root = document.createElement('div');
     root.className = 'remote-pad-grid' + (hasVolume ? ' remote-has-volume' : '');
+    const dpadSlot = document.createElement('div');
+    dpadSlot.className = 'remote-dpad-slot';
     const dpad = document.createElement('div');
     dpad.className = 'remote-dpad-area';
     for (let i = 0; i < 9; i++) {
@@ -150,7 +152,8 @@
       cell.innerHTML = remotePreviewGlyphHtml(iconName);
       dpad.appendChild(cell);
     }
-    root.appendChild(dpad);
+    dpadSlot.appendChild(dpad);
+    root.appendChild(dpadSlot);
     if (hasVolume) {
       const volRow = document.createElement('div');
       volRow.className = 'remote-vol-row';

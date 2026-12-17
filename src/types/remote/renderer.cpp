@@ -200,19 +200,19 @@ lv_obj_t* render_remote_tile(lv_obj_t* parent, int col, int row, const Tile& til
   if (inner_w <= gap * 2 || inner_h <= gap * (rows - 1)) return card;
 
   // 3x3 D-pad area (top 3/4 when volume row is shown, full height otherwise).
-  // The 5 cross buttons connect seamlessly with zero gap via two overlapping
-  // rounded bars; the optional 4th volume row sits below separated by `gap`.
+  // Both cross bars share the same center thickness (`min(inner_w, dpad_h) / 3`)
+  // while outer arms and corner cells fill the full tile width and D-pad height.
   const lv_coord_t vol_h = show_volume ? ((inner_h - gap) / 4) : 0;
   const lv_coord_t dpad_h = show_volume ? (inner_h - gap - vol_h) : inner_h;
   const lv_coord_t vol_y = pad + dpad_h + gap;
+  const lv_coord_t dpad_arm = ((inner_w < dpad_h) ? inner_w : dpad_h) / 3;
+  const lv_coord_t side_w = (inner_w - dpad_arm) / 2;
+  const lv_coord_t side_h = (dpad_h - dpad_arm) / 2;
 
-  lv_coord_t dx[3], dw[3], dy[3], dh[3];
-  for (int i = 0; i < 3; ++i) {
-    dx[i] = pad + (inner_w * i) / 3;
-    dw[i] = pad + (inner_w * (i + 1)) / 3 - dx[i];
-    dy[i] = pad + (dpad_h * i) / 3;
-    dh[i] = pad + (dpad_h * (i + 1)) / 3 - dy[i];
-  }
+  const lv_coord_t dx[3] = {pad, pad + side_w, pad + inner_w - side_w};
+  const lv_coord_t dw[3] = {side_w, inner_w - side_w * 2, side_w};
+  const lv_coord_t dy[3] = {pad, pad + side_h, pad + dpad_h - side_h};
+  const lv_coord_t dh[3] = {side_h, dpad_h - side_h * 2, side_h};
 
   lv_coord_t vx[3], vw[3];
   for (int i = 0; i < 3; ++i) {
